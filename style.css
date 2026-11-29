@@ -179,3 +179,26 @@ button.secondary { background-color: var(--secondary); }
     display: none !important;
 }
 
+
+/* ---- Modo offline ---- */
+button.danger { background-color: var(--danger); }
+.offline-hint { color: #aaa; font-size: 0.9rem; margin-top: -0.5rem; }
+.offline-progress { color: #888; font-size: 0.85rem; margin: 0; }
+.offline-add-row { display: flex; gap: 8px; }
+.offline-add-row input { flex: 1; }
+.offline-add-btn { width: 52px; margin-top: 0; padding: 0; flex-shrink: 0; }
+.offline-player-list { list-style: none; padding: 0; margin: 10px 0 0; }
+.offline-player-list li {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #333; border: 1px solid #444; border-radius: 6px;
+    padding: 6px 6px 6px 12px; margin-bottom: 6px;
+}
+.offline-remove-btn {
+    width: 34px; height: 34px; margin: 0; padding: 0;
+    background: transparent; color: #aaa;
+}
+.offline-remove-btn:hover { color: var(--danger); }
+.offline-reveal {
+    background: rgba(255, 70, 70, 0.1); border: 1px solid var(--danger);
+    border-radius: 8px; padding: 1rem; margin-top: 1rem;
+}

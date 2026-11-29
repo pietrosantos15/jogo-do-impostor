@@ -8,7 +8,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=20260522-ascii-assets">
+    <link rel="stylesheet" href="style.css?v=20261129-offline">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -40,6 +40,7 @@
                     </div>
 
                     <button class="success" onclick="prepareOnlineGame()">Gerar Sala Online</button>
+                    <button onclick="openOfflineSetup()"><i class="fas fa-mobile-alt"></i> Jogar Offline (1 celular)</button>
                     
                     <div class="credits-container">
                         <h3>Feito por: Pietro Santos</h3>
@@ -78,7 +79,51 @@
             <p id="client-msg" style="display:none; color: #aaa;">Aguarde o l&#237;der reiniciar...</p>
             <button class="secondary" onclick="resetGame()">Sair</button>
         </div>
+
+        <!-- ===== MODO OFFLINE (passa o celular) ===== -->
+        <div id="offline-setup-screen" class="screen">
+            <h1>Modo Offline</h1>
+            <p class="offline-hint">Um celular s&#243;: cada jogador v&#234; sua fun&#231;&#227;o e passa para o pr&#243;ximo.</p>
+
+            <div class="input-group">
+                <label>Jogadores (m&#237;nimo 3)</label>
+                <div class="offline-add-row">
+                    <input type="text" id="offlinePlayerInput" placeholder="Nome do jogador" maxlength="15">
+                    <button class="offline-add-btn" onclick="addOfflinePlayer()"><i class="fas fa-plus"></i></button>
+                </div>
+                <ul id="offlinePlayerList" class="offline-player-list"></ul>
+            </div>
+
+            <div class="input-group">
+                <label>Categoria</label>
+                <select id="offlineCategory"><option value="aleatorio">Aleat&#243;rio</option></select>
+            </div>
+            <div class="input-group">
+                <label>Impostores</label>
+                <input type="number" id="offlineImpostorCount" value="1" min="1">
+            </div>
+
+            <button class="success" onclick="startOfflineGame()">Come&#231;ar</button>
+            <button class="secondary" onclick="switchScreen('setup-screen')">Voltar</button>
+        </div>
+
+        <div id="offline-pass-screen" class="screen">
+            <p id="offlineProgress" class="offline-progress"></p>
+            <h1 id="offlinePassTitle"></h1>
+            <div class="role-card" id="offlineCard"></div>
+            <button id="offlineActionBtn" class="success"></button>
+        </div>
+
+        <div id="offline-end-screen" class="screen">
+            <h1>Todos j&#225; viram!</h1>
+            <div class="role-card" id="offlineOrder"></div>
+            <button class="danger" id="offlineRevealBtn" onclick="toggleOfflineReveal()">Revelar impostor</button>
+            <div id="offlineRevealBox" class="offline-reveal" style="display:none"></div>
+            <button class="success" onclick="startOfflineGame()">Nova rodada</button>
+            <button class="secondary" onclick="switchScreen('offline-setup-screen')">Editar jogadores</button>
+            <button class="secondary" onclick="resetGame()">Sair</button>
+        </div>
     </div>
-    <script src="script.js?v=20260522-ascii-assets"></script>
+    <script src="script.js?v=20261129-offline"></script>
 </body>
 </html>

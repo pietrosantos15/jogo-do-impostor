@@ -86,9 +86,15 @@ window.onload = () => {
         .forEach(el => el.remove());
 
     Object.keys(gameData).forEach(cat => {
-        const opt = document.createElement('option');
-        opt.value = cat; opt.innerText = cat;
-        document.getElementById('categorySelect').appendChild(opt);
+        ['categorySelect', 'offlineCategory'].forEach(selId => {
+            const opt = document.createElement('option');
+            opt.value = cat; opt.innerText = cat;
+            document.getElementById(selId).appendChild(opt);
+        });
+    });
+    loadOfflinePlayers();
+    document.getElementById('offlinePlayerInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') addOfflinePlayer();
     });
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('room')) {
@@ -220,3 +226,158 @@ function copyLink() {
 }
 
 function resetGame() { window.location.href = window.location.origin + window.location.pathname; }
+
+// =====================================================
+// MODO OFFLINE — um celular passando de m\u00e3o em m\u00e3o
+// =====================================================
+let offlinePlayers = [];
+let offlineRound = null; // { cat, word, roles[], order[], index, showing }
+
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function saveOfflinePlayers() {
+    try { localStorage.setItem('impostor-offline-players', JSON.stringify(offlinePlayers)); } catch (e) {}
+}
+
+function loadOfflinePlayers() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('impostor-offline-players') || '[]');
+        if (Array.isArray(saved)) offlinePlayers = saved.filter(n => typeof n === 'string').slice(0, 30);
+    } catch (e) {}
+    renderOfflinePlayers();
+}
+
+function openOfflineSetup() {
+    // aproveita o que j\u00e1 foi escolhido na tela inicial
+    document.getElementById('offlineCategory').value = document.getElementById('categorySelect').value;
+    document.getElementById('offlineImpostorCount').value = document.getElementById('impostorCount').value || 1;
+    const myNameInput = document.getElementById('playerName').value.trim();
+    if (myNameInput && !offlinePlayers.includes(myNameInput)) {
+        offlinePlayers.unshift(myNameInput);
+        saveOfflinePlayers();
+    }
+    renderOfflinePlayers();
+    switchScreen('offline-setup-screen');
+}
+
+function addOfflinePlayer() {
+    const input = document.getElementById('offlinePlayerInput');
+    const name = input.value.trim();
+    if (!name) return;
+    if (offlinePlayers.some(n => n.toLowerCase() === name.toLowerCase())) {
+        showAnnouncement('Esse nome j\u00e1 est\u00e1 na lista');
+        return;
+    }
+    offlinePlayers.push(name);
+    input.value = '';
+    input.focus();
+    saveOfflinePlayers();
+    renderOfflinePlayers();
+}
+
+function removeOfflinePlayer(idx) {
+    offlinePlayers.splice(idx, 1);
+    saveOfflinePlayers();
+    renderOfflinePlayers();
+}
+
+function renderOfflinePlayers() {
+    const list = document.getElementById('offlinePlayerList');
+    if (!list) return;
+    list.innerHTML = offlinePlayers.map((name, i) =>
+        `<li><span><b>${i + 1}.</b> ${escapeHTML(name)}</span><button class="offline-remove-btn" onclick="removeOfflinePlayer(${i})"><i class="fas fa-times"></i></button></li>`
+    ).join('');
+}
+
+function startOfflineGame() {
+    if (offlinePlayers.length < 3) {
+        showAnnouncement('Adicione pelo menos 3 jogadores');
+        switchScreen('offline-setup-screen');
+        return;
+    }
+
+    let cat = document.getElementById('offlineCategory').value;
+    if (cat === 'aleatorio') {
+        const keys = Object.keys(gameData);
+        cat = keys[Math.floor(Math.random() * keys.length)];
+    }
+    const wordList = gameData[cat];
+    const word = wordList[Math.floor(Math.random() * wordList.length)];
+
+    const n = offlinePlayers.length;
+    const iCount = Math.max(1, Math.min(parseInt(document.getElementById('offlineImpostorCount').value) || 1, n - 1));
+    const roles = shuffle(Array.from({ length: n }, (_, i) => i < iCount ? 'impostor' : 'innocent'));
+
+    offlineRound = { cat, word, roles, order: shuffle(offlinePlayers), index: 0, showing: false };
+    document.getElementById('offlineRevealBox').style.display = 'none';
+    document.getElementById('offlineRevealBtn').innerText = iCount > 1 ? 'Revelar impostores' : 'Revelar impostor';
+    renderOfflineTurn();
+    switchScreen('offline-pass-screen');
+}
+
+function renderOfflineTurn() {
+    const r = offlineRound;
+    const name = offlinePlayers[r.index];
+    const card = document.getElementById('offlineCard');
+    const btn = document.getElementById('offlineActionBtn');
+    document.getElementById('offlineProgress').innerText = `Jogador ${r.index + 1} de ${offlinePlayers.length}`;
+
+    if (!r.showing) {
+        document.getElementById('offlinePassTitle').innerText = 'Passe o celular para';
+        card.innerHTML = `<div class="secret-word" style="color:var(--text)">${escapeHTML(name)}</div>
+            <div style="color:#888; margin-top:10px; font-size:0.9rem;">S\u00f3 ${escapeHTML(name)} pode olhar a tela.</div>`;
+        btn.innerText = 'Ver minha fun\u00e7\u00e3o';
+        btn.className = 'success';
+        btn.onclick = () => { r.showing = true; renderOfflineTurn(); };
+    } else {
+        document.getElementById('offlinePassTitle').innerText = escapeHTML(name);
+        if (r.roles[r.index] === 'impostor') {
+            card.innerHTML = `<div style="color:var(--danger); font-size:2rem; font-weight:bold;">VOC\u00ca \u00c9 O IMPOSTOR</div><div style="color:#888; margin-top:10px; font-size:0.9rem;">Voc\u00ea n\u00e3o recebe palavra nem dica.</div>`;
+        } else {
+            card.innerHTML = `<div>A palavra \u00e9:</div><div class="secret-word">${escapeHTML(r.word)}</div>`;
+        }
+        card.innerHTML += `<div style="margin-top:10px; color:#aaa">Categoria: ${escapeHTML(r.cat)}</div>`;
+        const last = r.index === offlinePlayers.length - 1;
+        btn.innerText = last ? 'Esconder e come\u00e7ar' : 'Esconder e passar';
+        btn.className = '';
+        btn.onclick = () => {
+            r.showing = false;
+            if (last) showOfflineEnd();
+            else { r.index++; renderOfflineTurn(); }
+        };
+    }
+}
+
+function showOfflineEnd() {
+    const r = offlineRound;
+    document.getElementById('offlineOrder').innerHTML =
+        `<div style="color:#aaa; margin-bottom:10px">Categoria: ${escapeHTML(r.cat)}</div>` +
+        `<small style="color:var(--primary); display:block; margin-bottom:5px;">ORDEM DE FALA:</small>` +
+        r.order.map((name, i) => `<span style="font-size:0.9rem;"><b>${i + 1}\u00ba</b> ${escapeHTML(name)}</span>`).join('<br>');
+    switchScreen('offline-end-screen');
+}
+
+function toggleOfflineReveal() {
+    const box = document.getElementById('offlineRevealBox');
+    if (box.style.display === 'none') {
+        if (!confirm('Revelar quem \u00e9 o impostor? Isso encerra a rodada.')) return;
+        const r = offlineRound;
+        const impostors = offlinePlayers.filter((_, i) => r.roles[i] === 'impostor');
+        box.innerHTML = `<div style="color:var(--danger); font-weight:bold; margin-bottom:6px">${impostors.length > 1 ? 'Impostores' : 'Impostor'}: ${impostors.map(escapeHTML).join(', ')}</div>
+            <div>A palavra era: <span style="color:var(--success); font-weight:bold">${escapeHTML(r.word)}</span></div>`;
+        box.style.display = 'block';
+    } else {
+        box.style.display = 'none';
+    }
+}
