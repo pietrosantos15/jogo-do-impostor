@@ -134,7 +134,7 @@ function joinWithStoredID() {
             document.getElementById('waiting-msg').style.display = 'block';
         });
         conn.on('data', data => {
-            if (data.type === 'ASSIGN_ROLE') revealRole(data.role, data.word, data.category);
+            if (data.type === 'ASSIGN_ROLE') revealRole(data.role, data.word, data.category, data.hint);
             if (data.type === 'TURN_ANNOUNCE') showTurnOrder(data.order);
         });
         conn.on('close', () => {
@@ -169,6 +169,7 @@ async function startGame() {
 
     const wordList = gameData[cat];
     const word = wordList[Math.floor(Math.random() * wordList.length)];
+    const hint = document.getElementById('hintToggle').checked ? getHint(word) : null;
 
     let players = [{ name: myName, conn: null }, ...connections];
     let roles = Array(players.length).fill('innocent');
@@ -176,9 +177,9 @@ async function startGame() {
     roles.sort(() => Math.random() - 0.5);
 
     players.forEach((p, idx) => {
-        const roleData = { type: 'ASSIGN_ROLE', role: roles[idx], word, category: cat };
+        const roleData = { type: 'ASSIGN_ROLE', role: roles[idx], word, category: cat, hint };
         if (p.conn) p.conn.send(roleData);
-        else revealRole(roles[idx], word, cat);
+        else revealRole(roles[idx], word, cat, hint);
     });
 
     setTimeout(() => {
@@ -201,11 +202,22 @@ function showTurnOrder(order) {
     content.appendChild(orderDiv);
 }
 
-function revealRole(role, word, category) {
+function getHint(word) {
+    return (typeof impostorHints !== 'undefined' && impostorHints[word]) || null;
+}
+
+function impostorHTML(hint) {
+    const extra = hint
+        ? `<div class="hint-box"><div class="hint-label">\ud83d\udca1 SUA DICA</div><div class="hint-text">${escapeHTML(hint)}</div></div>`
+        : `<div style="color:#888; margin-top:10px; font-size:0.9rem;">Voc\u00ea n\u00e3o recebe palavra nem dica.</div>`;
+    return `<div style="color:var(--danger); font-size:2rem; font-weight:bold;">VOC\u00ca \u00c9 O IMPOSTOR</div>${extra}`;
+}
+
+function revealRole(role, word, category, hint) {
     const content = document.getElementById('roleContent');
 
     if (role === 'impostor') {
-        content.innerHTML = `<div style="color:var(--danger); font-size:2rem; font-weight:bold;">VOC\u00ca \u00c9 O IMPOSTOR</div><div style="color:#888; margin-top:10px; font-size:0.9rem;">Voc\u00ea n\u00e3o recebe palavra nem dica.</div>`;
+        content.innerHTML = impostorHTML(hint);
     } else {
         content.innerHTML = `<div>A palavra \u00e9:</div><div class="secret-word">${word}</div>`;
     }
@@ -262,6 +274,7 @@ function openOfflineSetup() {
     // aproveita o que j\u00e1 foi escolhido na tela inicial
     document.getElementById('offlineCategory').value = document.getElementById('categorySelect').value;
     document.getElementById('offlineImpostorCount').value = document.getElementById('impostorCount').value || 1;
+    document.getElementById('offlineHintToggle').checked = document.getElementById('hintToggle').checked;
     const myNameInput = document.getElementById('playerName').value.trim();
     if (myNameInput && !offlinePlayers.includes(myNameInput)) {
         offlinePlayers.unshift(myNameInput);
@@ -319,7 +332,8 @@ function startOfflineGame() {
     const iCount = Math.max(1, Math.min(parseInt(document.getElementById('offlineImpostorCount').value) || 1, n - 1));
     const roles = shuffle(Array.from({ length: n }, (_, i) => i < iCount ? 'impostor' : 'innocent'));
 
-    offlineRound = { cat, word, roles, order: shuffle(offlinePlayers), index: 0, showing: false };
+    const hint = document.getElementById('offlineHintToggle').checked ? getHint(word) : null;
+    offlineRound = { cat, word, hint, roles, order: shuffle(offlinePlayers), index: 0, showing: false };
     document.getElementById('offlineRevealBox').style.display = 'none';
     document.getElementById('offlineRevealBtn').innerText = iCount > 1 ? 'Revelar impostores' : 'Revelar impostor';
     renderOfflineTurn();
@@ -343,7 +357,7 @@ function renderOfflineTurn() {
     } else {
         document.getElementById('offlinePassTitle').innerText = escapeHTML(name);
         if (r.roles[r.index] === 'impostor') {
-            card.innerHTML = `<div style="color:var(--danger); font-size:2rem; font-weight:bold;">VOC\u00ca \u00c9 O IMPOSTOR</div><div style="color:#888; margin-top:10px; font-size:0.9rem;">Voc\u00ea n\u00e3o recebe palavra nem dica.</div>`;
+            card.innerHTML = impostorHTML(r.hint);
         } else {
             card.innerHTML = `<div>A palavra \u00e9:</div><div class="secret-word">${escapeHTML(r.word)}</div>`;
         }

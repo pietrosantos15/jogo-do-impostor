@@ -8,7 +8,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=20261129-offline">
+    <link rel="stylesheet" href="style.css?v=20261129-dica">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -38,6 +38,7 @@
                         <label>Impostores</label>
                         <input type="number" id="impostorCount" value="1" min="1">
                     </div>
+                    <label class="hint-toggle"><input type="checkbox" id="hintToggle" checked> Dar dica pro impostor</label>
 
                     <button class="success" onclick="prepareOnlineGame()">Gerar Sala Online</button>
                     <button onclick="openOfflineSetup()"><i class="fas fa-mobile-alt"></i> Jogar Offline (1 celular)</button>
@@ -102,6 +103,7 @@
                 <label>Impostores</label>
                 <input type="number" id="offlineImpostorCount" value="1" min="1">
             </div>
+            <label class="hint-toggle"><input type="checkbox" id="offlineHintToggle" checked> Dar dica pro impostor</label>
 
             <button class="success" onclick="startOfflineGame()">Come&#231;ar</button>
             <button class="secondary" onclick="switchScreen('setup-screen')">Voltar</button>
@@ -124,6 +126,7 @@
             <button class="secondary" onclick="resetGame()">Sair</button>
         </div>
     </div>
-    <script src="script.js?v=20261129-offline"></script>
+    <script src="hints.js?v=20261129-dica"></script>
+    <script src="script.js?v=20261129-dica"></script>
 </body>
 </html>

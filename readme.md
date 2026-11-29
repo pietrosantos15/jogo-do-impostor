@@ -20,6 +20,7 @@ O diferencial deste projeto é a utilização de tecnologia **P2P (Peer-to-Peer)
 * **Multiplayer P2P em Tempo Real**: Conexão instantânea via IDs de sala gerados pelo PeerJS.
 * **Sistema de Sorteio Semeado (Seeded Random)**: Garante que, mesmo numa rede descentralizada, todos os jogadores recebam a mesma categoria e a palavra correta (ou a função de impostor) de forma sincronizada através de uma *seed* matemática.
 * **Modo Offline (1 celular)**: Sem internet entre os jogadores — cadastre os nomes, passe o celular e cada um vê sua função em segredo. No fim, aparece a ordem de fala e um botão para revelar o impostor.
+* **Dica para o Impostor**: Opcional (liga/desliga na tela inicial). O impostor recebe uma pista vaga sobre a palavra, sem precisar de internet ou IA.
 * **Categorias Diversificadas**
 
 * **Configuração de Partida**: O líder pode definir livremente o número de jogadores e a quantidade de impostores.

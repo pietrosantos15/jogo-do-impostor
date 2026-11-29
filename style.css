@@ -202,3 +202,10 @@ button.danger { background-color: var(--danger); }
     background: rgba(255, 70, 70, 0.1); border: 1px solid var(--danger);
     border-radius: 8px; padding: 1rem; margin-top: 1rem;
 }
+
+/* ---- Dica do impostor ---- */
+.hint-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem; font-size: 0.9rem; color: #ddd; cursor: pointer; }
+.hint-toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.hint-box { margin-top: 15px; padding: 10px; border-radius: 8px; background: rgba(255, 179, 71, 0.12); border: 1px solid #ffb347; }
+.hint-label { color: #ffb347; font-size: 0.75rem; font-weight: bold; margin-bottom: 4px; }
+.hint-text { font-size: 1.2rem; color: #fff; }
